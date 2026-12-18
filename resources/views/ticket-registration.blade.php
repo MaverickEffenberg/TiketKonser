@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f4f5ef">
-    <title>Formulif Pendaftaran Tiket | Suara Kota</title>
+    <title>Formur Pendaftaran Tiket | Suara Kota</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -118,6 +118,68 @@
             <p class="image-credit">MALAM YANG PANTAS DIKENANG</p>
         </aside>
     </main>
+
+    <section
+        class="comments-section"
+        aria-labelledby="comments-title"
+        data-comments
+        data-supabase-url="{{ config('services.supabase.url') }}"
+        data-supabase-public-key="{{ config('services.supabase.public_key') }}"
+    >
+        <div class="comments-heading">
+            <div>
+                <p class="eyebrow"><span class="eyebrow-line"></span> CERITA KOMUNITAS</p>
+                <h2 id="comments-title">Suara dari <span>kota.</span></h2>
+                <p class="comments-intro">Masuk untuk berbagi cerita. Komentar baru akan muncul langsung.</p>
+            </div>
+            <span class="comments-live" data-comments-live>
+                <span class="live-dot"></span>
+                <span data-comments-live-label>BELUM DIATUR</span>
+            </span>
+        </div>
+
+        <div class="comments-panel">
+            <p class="comment-message" data-comment-message role="status" aria-live="polite">
+                Menghubungkan ke komunitas...
+            </p>
+
+            <div class="comment-auth" data-comment-auth>
+                <form class="comment-form" data-auth-form>
+                    <label class="form-field" for="comment-display-name" data-display-name-field hidden>
+                        <span>Nama tampilan</span>
+                        <input id="comment-display-name" type="text" name="display_name" maxlength="80" autocomplete="nickname" disabled>
+                    </label>
+                    <label class="form-field" for="comment-email">
+                        <span>Email</span>
+                        <input id="comment-email" type="email" name="email" maxlength="254" autocomplete="email" required>
+                    </label>
+                    <label class="form-field" for="comment-password">
+                        <span>Kata sandi</span>
+                        <input id="comment-password" type="password" name="password" minlength="8" autocomplete="current-password" required>
+                    </label>
+                    <div class="comment-auth-actions">
+                        <button class="continue-button" type="submit" data-auth-submit>Masuk</button>
+                        <button class="comment-text-button" type="button" data-auth-toggle>Buat akun</button>
+                    </div>
+                </form>
+
+                <div class="comment-signed-in" data-signed-in-panel hidden>
+                    <p data-current-user></p>
+                    <button class="comment-text-button" type="button" data-sign-out>Keluar</button>
+                </div>
+            </div>
+
+            <form class="comment-form comment-compose" data-comment-form hidden>
+                <label class="form-field" for="new-comment">
+                    <span>Tulis komentarmu</span>
+                    <textarea id="new-comment" name="body" rows="3" maxlength="2000" placeholder="Apa cerita yang ingin kamu bagikan?" required></textarea>
+                </label>
+                <button class="continue-button" type="submit">Kirim komentar <span aria-hidden="true">→</span></button>
+            </form>
+
+            <div class="comments-list" data-comments-list aria-live="polite"></div>
+        </div>
+    </section>
 
     <footer class="site-footer"><span>© 2026 SUARA KOTA FESTIVAL</span><span>JAKARTA, INDONESIA</span></footer>
 </body>

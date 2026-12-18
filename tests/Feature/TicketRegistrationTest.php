@@ -14,6 +14,18 @@ class TicketRegistrationTest extends TestCase
 {
     use LazilyRefreshDatabase;
 
+    public function test_registration_page_renders_supabase_comment_configuration(): void
+    {
+        config()->set('services.supabase.url', 'https://comments.example.supabase.co');
+        config()->set('services.supabase.public_key', 'sb_publishable_test_key');
+
+        $this->get(route('ticket-registrations.create'))
+            ->assertOk()
+            ->assertSee('data-comments', false)
+            ->assertSee('data-supabase-url="https://comments.example.supabase.co"', false)
+            ->assertSee('data-supabase-public-key="sb_publishable_test_key"', false);
+    }
+
     public function test_valid_registration_is_saved_and_confirmation_is_sent_to_the_student_email(): void
     {
         Mail::fake();
@@ -40,8 +52,6 @@ class TicketRegistrationTest extends TestCase
 
         Mail::assertSent(TicketRegistrationReceived::class, function (TicketRegistrationReceived $mail): bool {
             $renderedMail = $mail->render();
-
-            dump($renderedMail);
 
             return $mail->hasTo('ayu@example.com')
                 && $mail->registration->full_name === 'Ayu Pratama'

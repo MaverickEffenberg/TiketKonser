@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'supabase' => [
+        'url' => env('SUPABASE_URL'),
+        'public_key' => env('SUPABASE_PUBLISHABLE_KEY'),
+    ],
+
 ];

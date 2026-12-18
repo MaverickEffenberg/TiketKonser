@@ -1,3 +1,37 @@
+## Suara Kota Festival
+
+A Laravel ticket-registration page with Supabase email authentication and a realtime community comment section.
+
+- GitHub project: [MaverickEffenberg/TiketKonser](https://github.com/MaverickEffenberg/TiketKonser)
+- Website: [https://php.mav.my.id](https://php.mav.my.id)
+
+### Configure Supabase
+
+1. Create a Supabase project and open its SQL Editor.
+2. Run the schema in [`supabase/migrations/20261218000000_create_comments.sql`](./supabase/migrations/20261218000000_create_comments.sql). It creates the comments table, row-level security policies, and Realtime publication membership.
+3. In Supabase Authentication settings, enable email/password sign-up. Set the Site URL to `https://php.mav.my.id` and add the production URL plus your local development URL (for example, `http://localhost:8000/**`) to the allowed redirect URLs.
+4. Add the project URL and its public publishable key to the local `.env`:
+
+   ```dotenv
+   SUPABASE_URL=https://your-project.supabase.co
+   SUPABASE_PUBLISHABLE_KEY=your-public-publishable-key
+   ```
+
+   The older public `anon` key is also accepted. Never use or expose a `service_role` or secret key in the browser or repository.
+5. Add the same two environment variables to the production environment in CloudPanel, then clear Laravel's cached configuration (`php artisan optimize:clear`) and refresh the site.
+
+Visitors can read comments. Users must sign in to post, and database policies restrict edits and deletes to the comment owner. The comment feed receives insert, update, and delete changes through Supabase Realtime.
+
+### Local development
+
+```bash
+composer install
+npm ci
+php artisan serve
+```
+
+In another terminal, run `npm run dev`. Configure the Supabase variables in `.env` and apply the SQL schema before testing sign-up and comments.
+
 <p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
 <p align="center">

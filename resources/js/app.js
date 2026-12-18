@@ -1,1 +1,1 @@
-//
+import './comments.js';
