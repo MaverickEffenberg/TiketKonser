@@ -17,6 +17,7 @@ function initializeComments(section) {
     const displayNameInput = section.querySelector('[name="display_name"]');
     const authSubmitButton = section.querySelector('[data-auth-submit]');
     const authToggleButton = section.querySelector('[data-auth-toggle]');
+    const resendConfirmationButton = section.querySelector('[data-resend-confirmation]');
     const signedInPanel = section.querySelector('[data-signed-in-panel]');
     const currentUserElement = section.querySelector('[data-current-user]');
     const signOutButton = section.querySelector('[data-sign-out]');
@@ -60,6 +61,10 @@ function initializeComments(section) {
 
     function getErrorMessage(error) {
         return error instanceof Error ? error.message : 'Terjadi kesalahan. Silakan coba lagi.';
+    }
+
+    function isEmailNotConfirmed(error) {
+        return error?.code === 'email_not_confirmed' || /email not confirmed/i.test(error?.message ?? '');
     }
 
     function updateAuthenticationForm() {
@@ -333,6 +338,7 @@ function initializeComments(section) {
 
                 if (!error && !result.data.session) {
                     setMessage('Akun dibuat. Periksa email untuk konfirmasi, lalu masuk.');
+                    resendConfirmationButton.hidden = false;
                     authForm.reset();
                 } else if (!error) {
                     setMessage('Akun berhasil dibuat dan kamu sudah masuk.');
@@ -347,10 +353,18 @@ function initializeComments(section) {
                 }
             }
         } catch (requestError) {
-            setMessage(`Autentikasi gagal: ${getErrorMessage(requestError)}`, true);
+            if (isEmailNotConfirmed(requestError)) {
+                setMessage('Email belum dikonfirmasi. Buka email konfirmasi dan klik tautannya sebelum masuk. Jika belum menerima email, kirim ulang konfirmasi di sini.', true);
+                resendConfirmationButton.hidden = false;
+            } else {
+                setMessage(`Autentikasi gagal: ${getErrorMessage(requestError)}`, true);
+            }
         }
 
-        if (error) {
+        if (error && isEmailNotConfirmed(error)) {
+            setMessage('Email belum dikonfirmasi. Buka email konfirmasi dan klik tautannya sebelum masuk. Jika belum menerima email, kirim ulang konfirmasi di sini.', true);
+            resendConfirmationButton.hidden = false;
+        } else if (error) {
             setMessage(`Autentikasi gagal: ${error.message}`, true);
         }
 
@@ -361,7 +375,40 @@ function initializeComments(section) {
     authToggleButton.addEventListener('click', () => {
         authenticationMode = authenticationMode === 'sign-in' ? 'sign-up' : 'sign-in';
         updateAuthenticationForm();
+        resendConfirmationButton.hidden = true;
         setMessage('');
+    });
+
+    resendConfirmationButton.addEventListener('click', async () => {
+        const emailInput = authForm.querySelector('[name="email"]');
+        const email = emailInput.value.trim();
+
+        if (!emailInput.checkValidity()) {
+            emailInput.reportValidity();
+            return;
+        }
+
+        resendConfirmationButton.disabled = true;
+        setMessage('Mengirim ulang email konfirmasi...');
+
+        try {
+            const { error } = await supabase.auth.resend({
+                type: 'signup',
+                email,
+                options: { emailRedirectTo: window.location.origin },
+            });
+
+            if (error) {
+                setMessage(`Email konfirmasi gagal dikirim: ${error.message}`, true);
+                return;
+            }
+
+            setMessage('Email konfirmasi terkirim. Periksa kotak masuk dan folder spam.');
+        } catch (requestError) {
+            setMessage(`Email konfirmasi gagal dikirim: ${getErrorMessage(requestError)}`, true);
+        } finally {
+            resendConfirmationButton.disabled = false;
+        }
     });
 
     signOutButton.addEventListener('click', async () => {
